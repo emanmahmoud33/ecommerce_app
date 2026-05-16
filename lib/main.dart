@@ -49,7 +49,7 @@ class EcommerceApp extends StatelessWidget {
 
           onGenerateRoute: AppRouter().generateRoute,
 
-          initialRoute: Routes.splash,
+          initialRoute: Routes.onboarding,
         );
       },
     );

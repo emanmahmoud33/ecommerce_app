@@ -18,7 +18,10 @@ class AppTextStyles {
     fontSize: 18.sp,
     fontWeight: FontWeightHelper.semiBold,
   );
-
+  static TextStyle font36Bold = GoogleFonts.montserrat(
+    fontSize: 36.sp,
+    fontWeight: FontWeightHelper.bold,
+  );
   static TextStyle font24maxBold = GoogleFonts.montserrat(
     fontSize: 24.sp,
     fontWeight: FontWeightHelper.maxBoldBold,
@@ -33,10 +36,16 @@ class AppTextStyles {
     fontSize: 16.sp,
     fontWeight: FontWeightHelper.medium,
   );
+  static TextStyle font12Medium = GoogleFonts.montserrat(
+    fontSize: 12.sp,
+    fontWeight: FontWeightHelper.medium,
+  );
 
   static TextStyle font14Regular = GoogleFonts.montserrat(
     fontSize: 14.sp,
-    fontWeight: FontWeightHelper.regular,
+    fontWeight: FontWeightHelper.medium,
+    color: AppColors.grey2,
+
   );
   static TextStyle logoText = GoogleFonts.libreCaslonText(
     fontSize: 40.sp,
