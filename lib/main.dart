@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'core/dependency_injection.dart';
 import 'core/localization/l10n/app_localizations.dart';
 import 'core/routing/app_router.dart';
 import 'core/routing/routes.dart';
@@ -9,6 +10,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'features/splash/presentation/views/splash_view.dart';
 void main() {
+  setupGetIt();
   runApp(const EcommerceApp());
 }
 

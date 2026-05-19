@@ -1,11 +1,16 @@
 import 'package:ecommerce_app/core/theme/font_weight_helper.dart';
+import 'package:ecommerce_app/core/utils/app_validators.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/dependency_injection.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/custom_auth_button.dart';
+import '../../data/models/login_request_body.dart';
+import '../../data/repos/auth_repo.dart';
+import '../../logic/login_cubit.dart';
 import '../widgets/auth_divider_section.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/custom_auth_text_field.dart';
@@ -36,176 +41,253 @@ class _LoginViewState extends State<LoginView> {
 
     super.dispose();
   }
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: true,
-      backgroundColor: AppColors.white,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 28.w),
 
-            child: Form(
-              key: formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return BlocProvider(
 
-                children: [
-                  SizedBox(height: 40.h),
+      create: (context) => LoginCubit(
+        getIt<AuthRepo>(),
+      ),
 
-                  const AuthHeader(title: 'Welcome\nBack!'),
-                  SizedBox(height: 60.h),
+      child: BlocConsumer<LoginCubit, LoginState>(
 
-                  CustomAuthTextField(
+        listener: (context, state) {
 
-                    controller: emailController,
+          if (state is LoginSuccess) {
 
-                    hintText: 'Username or Email',
+            ScaffoldMessenger.of(context).showSnackBar(
 
-                    prefixIcon: Icons.person,
+              const SnackBar(
+                content: Text('Login Success'),
+              ),
+            );
+          }
 
-                    validator: (value) {
+          if (state is LoginError) {
 
-                      if (value == null || value.isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(
 
-                        return 'Please enter your email';
-                      }
+              SnackBar(
+                content: Text(state.error),
+              ),
+            );
+          }
+        },
 
-                      return null;
-                    },
-                  ),
+        builder: (context, state) {
 
-                  SizedBox(height: 24.h),
+          return Scaffold(
 
-                  CustomAuthTextField(
+            resizeToAvoidBottomInset: true,
 
-                    hintText: 'Password',
+            backgroundColor: AppColors.white,
 
-                    prefixIcon: Icons.lock,
-                    controller: passwordController,
+            body: SafeArea(
 
-                    validator: (value) {
+              child: SingleChildScrollView(
 
-                      if (value == null || value.isEmpty) {
+                child: Padding(
 
-                        return 'Please enter your password';
-                      }
+                  padding: EdgeInsets.symmetric(horizontal: 28.w),
 
-                      if (value.length < 6) {
+                  child: Form(
 
-                        return 'Password must be at least 6 characters';
-                      }
+                    key: formKey,
 
-                      return null;
-                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
 
-                    obscureText: !isPasswordVisible,
+                      children: [
 
-                    suffixIcon: IconButton(
+                        SizedBox(height: 40.h),
 
-                      onPressed: () {
-
-                        setState(() {
-
-                          isPasswordVisible = !isPasswordVisible;
-
-                        });
-                      },
-
-                      icon: Icon(
-
-                        isPasswordVisible
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-
-                        color: AppColors.grey,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 10.h),
-
-                  Align(
-                    alignment: Alignment.centerRight,
-
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(
-                          context,
-                          Routes.forgotpassword,
-                        );
-                      },
-
-                      child: Text(
-                        'Forgot Password?',
-                        style: AppTextStyles.font12Medium.copyWith(
-                          color: AppColors.primaryColor,
+                        const AuthHeader(
+                          title: 'Welcome\nBack!',
                         ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 40.h),
 
-                  CustomAuthButton(text: 'Login',onPressed: () {
+                        SizedBox(height: 60.h),
 
-                    if (formKey.currentState!.validate()) {
+                        CustomAuthTextField(
 
-                    }
-                  },),
-                  SizedBox(height: 40.h),
+                          controller: emailController,
 
-                  const AuthDividerSection(
-                    text: '- OR Continue with -',
-                  ),
-                  SizedBox(height: 30.h),
+                          hintText: 'Username or Email',
 
-                  const SocialLoginSection(),
-                  SizedBox(height: 30.h),
+                          prefixIcon: Icons.person,
 
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-
-                    children: [
-
-                      Text(
-                        'Create An Account ',
-
-                        style: AppTextStyles.font14Regular.copyWith(
-                          color: AppColors.grey2,
-                          fontWeight: FontWeightHelper.medium
-
+                          validator: AppValidators.validateEmail,
                         ),
-                      ),
 
-                      GestureDetector(
+                        SizedBox(height: 24.h),
 
-                        onTap: () {
+                        CustomAuthTextField(
 
-                          Navigator.pushNamed(
-                            context,
-                            Routes.signup,
-                          );
-                        },
+                          hintText: 'Password',
 
-                        child: Text(
-                          'Sign Up',
+                          prefixIcon: Icons.lock,
 
-                          style: AppTextStyles.font16Medium.copyWith(
-                            color: AppColors.primaryColor,
-                            fontWeight: FontWeightHelper.bold,
+                          controller: passwordController,
 
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.primaryColor,
+                          validator:
+                          AppValidators.validatePassword,
+
+                          obscureText: !isPasswordVisible,
+
+                          suffixIcon: IconButton(
+
+                            onPressed: () {
+
+                              setState(() {
+
+                                isPasswordVisible =
+                                !isPasswordVisible;
+
+                              });
+                            },
+
+                            icon: Icon(
+
+                              isPasswordVisible
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+
+                              color: AppColors.grey,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+
+                        SizedBox(height: 10.h),
+
+                        Align(
+
+                          alignment: Alignment.centerRight,
+
+                          child: GestureDetector(
+
+                            onTap: () {
+
+                              Navigator.pushNamed(
+
+                                context,
+
+                                Routes.forgotpassword,
+                              );
+                            },
+
+                            child: Text(
+
+                              'Forgot Password?',
+
+                              style: AppTextStyles.font12Medium.copyWith(
+                                color: AppColors.primaryColor,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(height: 40.h),
+
+                        state is LoginLoading
+
+                            ? const Center(
+                          child: CircularProgressIndicator(),
+                        )
+
+                            : CustomAuthButton(
+
+                          text: 'Login',
+
+                          onPressed: () {
+
+                            if (formKey.currentState!.validate()) {
+
+                              context.read<LoginCubit>().login(
+
+                                LoginRequestBody(
+
+                                  email: emailController.text,
+
+                                  password:
+                                  passwordController.text,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+
+                        SizedBox(height: 40.h),
+
+                        const AuthDividerSection(
+                          text: '- OR Continue with -',
+                        ),
+
+                        SizedBox(height: 30.h),
+
+                        const SocialLoginSection(),
+
+                        SizedBox(height: 30.h),
+
+                        Row(
+                          mainAxisAlignment:
+                          MainAxisAlignment.center,
+
+                          children: [
+
+                            Text(
+
+                              'Create An Account ',
+
+                              style: AppTextStyles.font14Regular.copyWith(
+
+                                color: AppColors.grey2,
+
+                                fontWeight:
+                                FontWeightHelper.medium,
+                              ),
+                            ),
+
+                            GestureDetector(
+
+                              onTap: () {
+
+                                Navigator.pushNamed(
+
+                                  context,
+
+                                  Routes.signup,
+                                );
+                              },
+
+                              child: Text(
+
+                                'Sign Up',
+
+                                style: AppTextStyles.font16Medium.copyWith(
+
+                                  color: AppColors.primaryColor,
+
+                                  fontWeight:
+                                  FontWeightHelper.bold,
+
+                                  decoration:
+                                  TextDecoration.underline,
+
+                                  decorationColor:
+                                  AppColors.primaryColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }

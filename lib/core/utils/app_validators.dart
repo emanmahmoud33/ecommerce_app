@@ -27,9 +27,21 @@ class AppValidators {
       return 'Please enter your password';
     }
 
-    if (value.length < 6) {
+    if (value.length < 8) {
 
-      return 'Password must be at least 6 characters';
+      return 'Password must be at least 8 characters';
+    }
+
+    final passwordRegex = RegExp(
+
+      r'^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9]).{8,}$',
+    );
+
+    if (!passwordRegex.hasMatch(value)) {
+
+      return
+        'Password must contain:\n'
+            'Uppercase, lowercase, number';
     }
 
     return null;
