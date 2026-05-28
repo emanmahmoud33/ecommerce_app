@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-class LoginView extends StatelessWidget {
+class HomeView extends StatelessWidget {
 
-  const LoginView({super.key});
+  const HomeView({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -12,7 +12,7 @@ class LoginView extends StatelessWidget {
       body: Center(
 
         child: Text(
-          'login View',
+          'Home View',
         ),
       ),
     );

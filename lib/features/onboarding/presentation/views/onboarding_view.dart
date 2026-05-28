@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/routing/routes.dart';
+import '../../../../core/storage/shared_pref_helper.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../data/onboarding_data.dart';
@@ -189,10 +190,11 @@ class _OnboardingViewState extends State<OnboardingView> {
 
                   GestureDetector(
 
-                    onTap: () {
+                    onTap: () async {
 
                       if (currentIndex == onboardingData.length - 1) {
-
+                        await SharedPrefHelper
+                            .setOnboardingSeen();
                         Navigator.pushReplacementNamed(
                           context,
                           Routes.login,
