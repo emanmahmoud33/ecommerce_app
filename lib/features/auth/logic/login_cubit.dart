@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/networking/api_error_handler.dart';
 
+import '../../../core/storage/secure_storage.dart';
 import '../data/models/login_request_body.dart';
 import '../data/repos/auth_repo.dart';
 
@@ -25,7 +26,19 @@ class LoginCubit extends Cubit<LoginState> {
 
     try {
 
-      await authRepo.login(requestBody);
+      final response = await authRepo.login(
+        requestBody,
+      );
+
+      await SecureStorageService.saveAccessToken(
+
+        response.accessToken,
+      );
+
+      await SecureStorageService.saveRefreshToken(
+
+        response.refreshToken,
+      );
 
       emit(LoginSuccess());
 

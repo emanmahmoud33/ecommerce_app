@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'api_constants.dart';
+import 'auth_interceptor.dart';
 
 
 class DioFactory {
@@ -13,6 +14,7 @@ class DioFactory {
 
       baseUrl: ApiConstants.baseUrl,
 
+
       receiveDataWhenStatusError: true,
 
       connectTimeout: const Duration(seconds: 30),
@@ -20,6 +22,10 @@ class DioFactory {
       receiveTimeout: const Duration(seconds: 30),
     );
 
+    dio.interceptors.add(
+
+      AuthInterceptor(),
+    );
     return dio;
   }
 }

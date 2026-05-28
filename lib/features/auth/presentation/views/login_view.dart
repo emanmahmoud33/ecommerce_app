@@ -53,6 +53,15 @@ class _LoginViewState extends State<LoginView> {
       child: BlocConsumer<LoginCubit, LoginState>(
 
         listener: (context, state) {
+          if (state is LoginSuccess) {
+
+            Navigator.pushReplacementNamed(
+
+              context,
+
+              Routes.home,
+            );
+          }
 
           if (state is LoginSuccess) {
 
@@ -210,6 +219,7 @@ class _LoginViewState extends State<LoginView> {
 
                                   password:
                                   passwordController.text,
+
                                 ),
                               );
                             }
